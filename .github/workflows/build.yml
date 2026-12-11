@@ -78,8 +78,8 @@ jobs:
               *) tar czf $d.tar.gz $d ;;
             esac
           done
-          sha256sum immanc-$v-* > SHA256SUMS
-          ls -l immanc-$v-* SHA256SUMS
+          sha256sum immanc-$v-*.tar.gz immanc-$v-*.zip > SHA256SUMS
+          ls -l immanc-$v-*.tar.gz immanc-$v-*.zip SHA256SUMS
       - name: Create release
         env:
           GH_TOKEN: ${{ github.token }}
