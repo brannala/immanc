@@ -1,0 +1,26 @@
+% small 3-population data set with missing genotypes (exactly enumerable)
+a1 popA L1 1 1
+a1 popA L2 x y
+a1 popA L3 p p
+a2 popA L1 1 2
+a2 popA L2 x x
+a3 popA L1 1 1
+a3 popA L2 x x
+a3 popA L3 p q
+
+b1 popB L1 2 2
+b1 popB L2 y y
+b1 popB L3 q r
+b2 popB L1 2 3
+b2 popB L3 r r
+b3 popB L1 3 3
+b3 popB L2 y z
+b3 popB L3 q q
+
+c1 popC L1 1 3
+c1 popC L2 z z
+c2 popC L1 3 3
+c2 popC L2 x z
+c2 popC L3 p r
+c3 popC L2 z z
+c3 popC L3 p p

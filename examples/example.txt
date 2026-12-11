@@ -1,0 +1,38 @@
+% Example input for immanc: 3 populations, 3 markers, 10 individuals.
+% a4 was sampled in popA but carries popB-like genotypes (a likely immigrant).
+% One line per individual and marker:  individual population marker allele1 allele2
+% Lines starting with % are comments; blank lines are ignored.
+% Not every individual needs to be typed at every marker (b2 lacks L2).
+% Allele names only need to be distinct within a marker.
+
+a1 popA L1 1 1
+a1 popA L2 x y
+a1 popA L3 p p
+a2 popA L1 1 2
+a2 popA L2 x x
+a2 popA L3 p p
+a3 popA L1 1 1
+a3 popA L2 x x
+a3 popA L3 p q
+a4 popA L1 2 3
+a4 popA L2 y y
+a4 popA L3 q r
+
+b1 popB L1 2 2
+b1 popB L2 y y
+b1 popB L3 q r
+b2 popB L1 2 3
+b2 popB L3 r r
+b3 popB L1 3 3
+b3 popB L2 y z
+b3 popB L3 q q
+
+c1 popC L1 1 3
+c1 popC L2 z z
+c1 popC L3 r r
+c2 popC L1 3 3
+c2 popC L2 x z
+c2 popC L3 p r
+c3 popC L1 3 3
+c3 popC L2 z z
+c3 popC L3 p p

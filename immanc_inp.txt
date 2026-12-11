@@ -1,0 +1,8 @@
+ind1 pop1 marker1 A A
+ind2 pop1 marker1 A A
+ind3 pop2 marker1 A B
+ind4 pop2 marker1 B B
+ind1 pop1 marker2 A B
+ind2 pop1 marker2 B B
+ind3 pop2 marker2 B B
+ind4 pop2 marker2 B B
