@@ -9,6 +9,8 @@ tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT
 pass=0; fail=0
 ok()  { echo "PASS  $1"; pass=$((pass + 1)); }
 bad() { echo "FAIL  $1"; fail=$((fail + 1)); }
+# paths typed at the interactive prompts must be native (MSYS converts only arguments)
+native() { if command -v cygpath >/dev/null 2>&1; then cygpath -m "$1"; else printf '%s' "$1"; fi; }
 same() { if cmp -s "$2" "$3"; then ok "$1"; else bad "$1"; diff "$2" "$3" | head -6; fi; }
 
 # expect_error DESCRIPTION 'MESSAGE REGEX' immanc-args...   (input via $tmp/in.txt where used)
@@ -67,13 +69,13 @@ expect_error "no data file"      "no data file given"             -n 100
 expect_error "stray argument"    "unexpected argument"            -i "$d/example_lf.txt" extra
 
 echo "== interactive mode (release 5.0 prompts)"
-printf '%s\n' "$d/example_crlf.txt" "$tmp/inter.out" y t 2 1000 0.05 quit | "$prog" > "$tmp/inter.screen"
+printf '%s\n' "$(native "$d/example_crlf.txt")" "$(native "$tmp/inter.out")" y t 2 1000 0.05 quit | "$prog" > "$tmp/inter.screen"
 status=$?
 "$prog" -i "$d/example_crlf.txt" -o "$tmp/cli.out" -g 2 -n 1000 -a 0.05 -d -c t -q
 same "interactive answers give the same output as the command line" "$tmp/inter.out" "$tmp/cli.out"
 [ $status -eq 0 ] && grep -q "completed its run successfully" "$tmp/inter.screen" \
   && ok "interactive run exits with status 0 (no 'quit' loop)" || bad "interactive exit status $status"
-printf '%s\n' "$d/example_lf.txt" "" n "" 99 50 2 | "$prog" > "$tmp/clamp.screen" 2>&1
+printf '%s\n' "$(native "$d/example_lf.txt")" "" n "" 99 50 2 | "$prog" > "$tmp/clamp.screen" 2>&1
 grep -q "maximum number of generations is: 4" "$tmp/clamp.screen" && grep -q "minimum number of replications is: 100" "$tmp/clamp.screen" \
   && ok "interactive limits on generations and replications" || bad "interactive limits"
 grep -q "Significance level must be between 0 and 1" "$tmp/clamp.screen" \
