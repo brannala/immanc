@@ -1,0 +1,90 @@
+name: build
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  linux:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build (static x86_64)
+        run: make LDFLAGS=-static
+      - name: Test
+        run: tests/run_tests.sh ./immanc
+      - run: file immanc && ./immanc -V
+      - uses: actions/upload-artifact@v4
+        with: { name: linux-x86_64, path: immanc }
+
+  macos:
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build (universal: arm64 + x86_64)
+        run: make CFLAGS="-O2 -arch arm64 -arch x86_64 -mmacosx-version-min=11.0"
+      - name: Test
+        run: tests/run_tests.sh ./immanc
+      - run: lipo -info immanc && ./immanc -V
+      - uses: actions/upload-artifact@v4
+        with: { name: macos-universal, path: immanc }
+
+  windows:
+    runs-on: windows-2022
+    defaults:
+      run:
+        shell: msys2 {0}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: msys2/setup-msys2@v2
+        with:
+          msystem: MINGW64
+          install: >-
+            make diffutils
+            mingw-w64-x86_64-gcc
+            mingw-w64-x86_64-python
+      - name: Build (static x86_64)
+        run: make CC=gcc LDFLAGS=-static
+      - name: Test
+        run: tests/run_tests.sh ./immanc.exe
+      - run: ldd immanc.exe; ./immanc.exe -V
+      - uses: actions/upload-artifact@v4
+        with: { name: windows-x86_64, path: immanc.exe }
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [linux, macos, windows]
+    runs-on: ubuntu-22.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { path: bin }
+      - name: Package
+        run: |
+          v=${GITHUB_REF_NAME#v}
+          for p in linux-x86_64 macos-universal windows-x86_64; do
+            d=immanc-$v-$p
+            mkdir -p $d
+            cp bin/$p/* README.md $d/
+            cp -r examples $d/
+            chmod +x $d/immanc* 
+            case $p in
+              windows-*) zip -qr $d.zip $d ;;
+              *) tar czf $d.tar.gz $d ;;
+            esac
+          done
+          sha256sum immanc-$v-* > SHA256SUMS
+          ls -l immanc-$v-* SHA256SUMS
+      - name: Create release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          v=${GITHUB_REF_NAME#v}
+          gh release create "$GITHUB_REF_NAME" --title "immanc $v" \
+            --notes-file .github/release-notes.md \
+            immanc-$v-*.tar.gz immanc-$v-*.zip SHA256SUMS

@@ -4,7 +4,7 @@ WARN     = -std=c99 -Wall -Wextra -Wpedantic
 LDLIBS   = -lm
 
 immanc: src/immanc.c
-	$(CC) $(WARN) $(CFLAGS) -o $@ $< $(LDLIBS)
+	$(CC) $(WARN) $(CFLAGS) $(LDFLAGS) -o $@ $< $(LDLIBS)
 
 # test-only build reproducing release 5.0's critical value and tie handling (regression tests)
 immanc-release5: src/immanc.c

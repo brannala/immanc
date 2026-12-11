@@ -18,6 +18,13 @@ each test; the number of replicates you choose sets their precision.
 Release 5.1 is a modern C99 port of release 5.0 (October 1998). With the same data
 and seed it reproduces release 5.0, apart from the bug fixes listed at the end.
 
+## Download
+
+Ready-to-run programs for macOS (Apple Silicon and Intel), Linux (x86_64) and
+Windows (64-bit) are on the
+[releases page](https://github.com/brannala/immanc/releases). Each download
+includes this README and the example data. Or compile it yourself:
+
 ## Compiling
 
 immanc is a single C file with no dependencies beyond the C library:
@@ -26,7 +33,8 @@ immanc is a single C file with no dependencies beyond the C library:
     make test            # runs the test suite (needs python3)
 
 or directly: `cc -std=c99 -O2 -o immanc src/immanc.c -lm`. It builds with gcc or
-clang on Linux and macOS (and should build with any C99 compiler on a POSIX system).
+clang on Linux and macOS, and with MinGW-w64 gcc on Windows. The release builds
+are made and tested on all three systems by `.github/workflows/build.yml`.
 
 ## Quick start
 

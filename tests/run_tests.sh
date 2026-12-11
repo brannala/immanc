@@ -39,6 +39,11 @@ sed -e 's/^ind1 /individual_with_a_long_name /' -e 's/ pop1 / population_one /' 
 if grep -q "individual_with_a_long_name" "$tmp/long.out" && grep -q "^ *population_one  " "$tmp/long.out"; then
   ok "long individual and population names are printed in full"; else bad "long names truncated"; fi
 
+long=$(printf 'x%.0s' $(seq 5000))
+printf 'i%s p1 m1 A B\ni2 p2 m1 A A\n' "$long" > "$tmp/longline.txt"
+"$prog" -i "$tmp/longline.txt" -n 100 -d > "$tmp/longline.out" && grep -q "i$long" "$tmp/longline.out" \
+  && ok "5000-character name read and printed in full" || bad "long line"
+
 printf '%s\n' '% comment' '' '   ' 'i1 p1 m1 A A' '  % indented comment' 'i2 p2 m1 A B' > "$tmp/c.txt"
 "$prog" -i "$tmp/c.txt" -n 100 > "$tmp/c.out" && grep -q "data for 2 individuals and 1 polymorphisms" "$tmp/c.out" \
   && ok "comment and blank lines are skipped" || bad "comment and blank lines"

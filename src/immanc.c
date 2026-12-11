@@ -35,7 +35,10 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <unistd.h>
+#include <unistd.h>          /* getopt */
+#ifdef _WIN32
+#include <io.h>              /* _isatty */
+#endif
 
 #define VERSION        "5.1"
 #define MINITERATIONS  100
@@ -66,6 +69,31 @@ static void *xmalloc(size_t n)
 	void *p = malloc(n ? n : 1);
 	if (!p) die("out of memory");
 	return p;
+}
+
+/* read a line of any length (portable replacement for POSIX getline);
+   returns its length, or -1 at end of file */
+static long read_line(char **buf, size_t *cap, FILE *f)
+{
+	size_t n = 0;
+	int c;
+
+	if (!*buf || *cap < 2) {
+		*cap = 256;
+		*buf = realloc(*buf, *cap);
+		if (!*buf) die("out of memory");
+	}
+	while ((c = getc(f)) != EOF) {
+		if (n + 2 > *cap) {
+			*cap *= 2;
+			*buf = realloc(*buf, *cap);
+			if (!*buf) die("out of memory");
+		}
+		(*buf)[n++] = (char)c;
+		if (c == '\n') break;
+	}
+	(*buf)[n] = '\0';
+	return (n == 0 && c == EOF) ? -1 : (long)n;
 }
 
 static void *xcalloc(size_t n, size_t size)
@@ -328,7 +356,7 @@ static void read_data(FILE *in, const char *fname, Data *d)
 {
 	char *line = NULL;
 	size_t cap = 0;
-	ssize_t len;
+	long len;
 	long lineno = 0;
 
 	names_init(&d->inds);
@@ -339,7 +367,7 @@ static void read_data(FILE *in, const char *fname, Data *d)
 	d->rec = NULL;
 	d->nrec = d->caprec = 0;
 
-	while ((len = getline(&line, &cap, in)) != -1) {
+	while ((len = read_line(&line, &cap, in)) != -1) {
 		char *p = line, *tok[6];
 		int ntok = 0;
 		lineno++;
@@ -400,11 +428,11 @@ static char *prompt_line(const char *prompt)
 {
 	static char *buf = NULL;
 	static size_t cap = 0;
-	ssize_t n;
+	long n;
 
 	fputs(prompt, stdout);
 	fflush(stdout);
-	n = getline(&buf, &cap, stdin);
+	n = read_line(&buf, &cap, stdin);
 	if (n == -1) {
 		if (!buf) buf = xcalloc(1, 1);
 		buf[0] = '\0';
@@ -849,5 +877,10 @@ int main(int argc, char **argv)
 		PROGRESS("\n\n\n Immanc has completed its run successfully. \n\n\n");
 	} else if (fflush(stdout) != 0)
 		die("error writing output: %s", strerror(errno));
+#ifdef _WIN32
+	/* started by double-clicking: keep the console window open */
+	if (interactive && _isatty(_fileno(stdin)))
+		prompt_line("\nPress RETURN to close this window. ");
+#endif
 	return 0;
 }
